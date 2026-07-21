@@ -1,0 +1,70 @@
+server:
+  port: 8087
+spring:
+  application:
+    name: search-service
+  cloud:
+    nacos:
+      server-addr: 192.168.88.128:8848
+  profiles:
+    active: dev
+
+  datasource:
+    url: jdbc:mysql://192.168.88.128:3306/mall-item?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=utf8
+    # url: jdbc:mysql://${hm.db.host}:3306/hmall?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=utf8
+    #    useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: ${hm.db.pw}
+
+  elasticsearch:
+    uris: 192.168.88.128:9200        # 必填，集群地址可逗号分隔
+    connection-timeout: 3s              # 连接超时
+    socket-timeout: 120s                 # 读取超时
+    #username:                            # 如启用安全认证，填写用户名
+    #password:                            # 如启用安全认证，填写密码
+mybatis-plus:
+  configuration:
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+  global-config:
+    db-config:
+      update-strategy: not_null
+      id-type: auto
+logging:
+  level:
+    com.mall: debug
+  pattern:
+    dateformat: HH:mm:ss:SSS
+  file:
+    path: "logs/${spring.application.name}"
+knife4j:
+  enable: true
+  openapi:
+    title: ES搜索管理接口文档
+    description: "ES搜索管理接口文档"
+    #email: zhanghuyi@itcast.cn
+    #concat: 虎哥
+    #url: https://www.itcast.cn
+    version: v1.0.0
+    group:
+      default:
+        group-name: default
+        api-rule: package
+        api-rule-resources:
+          - com.mall.search.controller
+seata:
+  registry: # TC服务注册中心的配置，微服务根据这些信息去注册中心获取tc服务地址
+    type: nacos # 注册中心类型 nacos
+    nacos:
+      server-addr: 192.168.88.128:8848 # nacos地址
+      namespace: "" # namespace，默认为空
+      data-source-proxy-mode: AT
+      group: DEFAULT_GROUP # 分组，默认是DEFAULT_GROUP
+      application: seata-server # seata服务名称
+      username: nacos
+      password: nacos
+  tx-service-group: mall # 事务组名称
+  service:
+    vgroup-mapping: # 事务组与tc集群的映射关系
+      mall: "default"
+# keytool -genkeypair -alias hmall -keyalg RSA -keypass hmall123 -keystore hmall.jks -storepass hmall123

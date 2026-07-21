@@ -1,0 +1,26 @@
+server:
+  port: 8082
+spring:
+  cloud:
+    sentinel:
+      transport:
+        dashboard: 192.168.88.128:8858
+      http-method-specify: true # 开启请求方式前缀
+
+
+feign:
+  okhttp:
+    enabled: true
+  sentinel:
+    enabled: true
+    # 开启sentinel
+# keytool -genkeypair -alias hmall -keyalg RSA -keypass hmall123 -keystore hmall.jks -storepass hmall123
+
+mall:
+  db:
+    database: mall-cart
+    host: 192.168.88.128
+    pw: 123
+  swagger:
+    package: com.mall.cart.controller
+    title: "购物车服务接口文档"

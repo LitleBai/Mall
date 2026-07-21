@@ -1,0 +1,23 @@
+server:
+  port: 8081
+
+
+feign:
+  okhttp:
+    enabled: true
+  sentinel:
+    enabled: true
+# keytool -genkeypair -alias hmall -keyalg RSA -keypass hmall123 -keystore hmall.jks -storepass hmall123
+
+mall:
+  db:
+    database: mall-item
+    host: 192.168.88.128
+    pw: 123
+  swagger:
+    package: com.mall.item.controller
+    title: "商品服务接口文档"
+
+
+
+# keytool -genkeypair -alias hmall -keyalg RSA -keypass hmall123 -keystore hmall.jks -storepass hmall123

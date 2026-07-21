@@ -1,0 +1,75 @@
+package com.mall.gateway.filters;
+
+import com.mall.common.exception.UnauthorizedException;
+import com.mall.common.utils.CollUtils;
+import com.mall.gateway.config.AuthProperties;
+import com.mall.gateway.util.JwtTool;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.core.Ordered;
+import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.http.server.reactive.ServerHttpResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+import java.util.List;
+@Component
+@RequiredArgsConstructor
+public class AuthGlobalFilters implements GlobalFilter, Ordered {
+
+    private final JwtTool jwtTool;
+    private final AuthProperties authProperties;
+    private final AntPathMatcher antPathMatcher = new AntPathMatcher();//匹配器
+
+
+    @Override
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        //1.获取request
+        ServerHttpRequest request = exchange.getRequest();
+        //2.判断是否需要登录拦截
+        if(isExclude(request.getPath().toString()))
+        {
+            return chain.filter(exchange);//放行
+        }
+        //3.获取token
+        String token=null;
+        List<String> headers =  request.getHeaders().get("authorization");
+        if (!CollUtils.isEmpty(headers)) {
+            token = headers.get(0);
+        }
+        //4.校验并解析token
+
+        Long userId = null;
+        try {
+            userId = jwtTool.parseToken(token);
+        } catch (UnauthorizedException e) {
+            // 如果无效，拦截
+            ServerHttpResponse response = exchange.getResponse();
+            response.setRawStatusCode(401);//HttpStatus.UNAUTHRIZED
+            return response.setComplete();
+        }
+        // 如果有效，传递用户信息
+        String userInfo =userId.toString();
+        ServerWebExchange swe=exchange.mutate().request(b->b.header("user-info",userInfo)).build();
+        // 6.放行
+        return chain.filter(swe);
+
+    }
+
+    private boolean isExclude(String antPath) {
+        for (String pathPattern : authProperties.getExcludePaths()) {
+            if(antPathMatcher.match(pathPattern, antPath)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public int getOrder() {
+        return 0;
+    }
+}
